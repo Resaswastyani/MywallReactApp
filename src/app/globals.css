@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+/* 2008-era profile palette */
+@theme {
+  --color-fb-blue: #3b5998;
+  --color-fb-blue-dark: #29447e;
+  --color-fb-blue-mid: #6d84b4;
+  --color-fb-blue-light: #d8dfea;
+  --color-fb-blue-pale: #eceff5;
+  --color-fb-border: #bdc7d8;
+  --color-fb-line: #e9e9e9;
+  --color-fb-text: #333333;
+  --color-fb-gray: #808080;
+  --color-fb-yellow: #fff9d7;
+  --color-fb-yellow-border: #e2c822;
+
+  --font-fb: "lucida grande", tahoma, verdana, arial, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-fb-text);
+  font-family: var(--font-fb);
+  font-size: 12px;
+}
+
+.wall-logo {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+.fb-input {
+  border: 1px solid var(--color-fb-border);
+  background: #ffffff;
+  color: var(--color-fb-text);
+  font-family: var(--font-fb);
+}
+
+.fb-input:focus {
+  outline: none;
+  border-color: var(--color-fb-blue-mid);
+  box-shadow: 0 0 0 2px rgb(109 132 180 / 0.25);
+}
+
+.fb-button {
+  border: 1px solid var(--color-fb-blue-dark);
+  border-top-color: var(--color-fb-blue-mid);
+  border-left-color: var(--color-fb-blue-mid);
+  background: #5b74a8;
+  color: #ffffff;
+  font-family: var(--font-fb);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 14px 4px;
+  cursor: pointer;
+}
+
+.fb-button:hover:not(:disabled) {
+  background: var(--color-fb-blue);
+}
+
+.fb-button:active:not(:disabled) {
+  background: #4f6aa3;
+  border-color: var(--color-fb-blue-dark);
+}
+
+.fb-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.fb-button:focus-visible,
+.fb-button-secondary:focus-visible {
+  outline: 2px solid var(--color-fb-blue-mid);
+  outline-offset: 2px;
+}
+
+.fb-button-secondary {
+  border: 1px solid #999999;
+  border-bottom-color: #888888;
+  background: #eeeeee;
+  color: var(--color-fb-text);
+  font-family: var(--font-fb);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 12px;
+  cursor: pointer;
+}
+
+.fb-button-secondary:hover:not(:disabled) {
+  background: #e3e3e3;
+}
+
+/* New posts flash the classic yellow highlight, then fade out. */
+@keyframes wall-post-in {
+  from {
+    background-color: var(--color-fb-yellow);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+.wall-post-fresh {
+  animation: wall-post-in 2.5s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wall-post-fresh {
+    animation: none;
+  }
+}
