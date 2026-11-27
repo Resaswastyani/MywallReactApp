@@ -30,7 +30,10 @@ drop policy if exists "Anyone can create posts" on public.posts;
 create policy "Anyone can create posts"
   on public.posts for insert
   to anon, authenticated
-  with check (true);
+  with check (
+    char_length(btrim(author_name)) between 1 and 50
+    and char_length(message) <= 280
+  );
 
 -- 3. Realtime: broadcast inserts/deletes so the feed updates without a refresh.
 do $$
@@ -52,14 +55,10 @@ on conflict (id) do update
       file_size_limit = excluded.file_size_limit,
       allowed_mime_types = excluded.allowed_mime_types;
 
+-- Uploads only need INSERT. Photos are read through the bucket's public URLs,
+-- so there is deliberately no SELECT policy (that would let anyone list files).
 drop policy if exists "Anyone can upload wall photos" on storage.objects;
 create policy "Anyone can upload wall photos"
   on storage.objects for insert
   to anon, authenticated
   with check (bucket_id = 'post-images');
-
-drop policy if exists "Anyone can view wall photos" on storage.objects;
-create policy "Anyone can view wall photos"
-  on storage.objects for select
-  to anon, authenticated
-  using (bucket_id = 'post-images');
