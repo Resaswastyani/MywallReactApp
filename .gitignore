@@ -45,3 +45,6 @@ next-env.d.ts
 
 # local Claude Code config
 .claude/
+
+# demo video and screenshots (large files, not part of the app)
+/demo/
