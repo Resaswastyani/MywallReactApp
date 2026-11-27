@@ -1,6 +1,6 @@
-# Wall — a 2008 Facebook-style wall
+# Wall — a Facebook-style wall
 
-A nostalgic profile wall built with **Next.js (React 19)**, **Tailwind CSS** and **Supabase**.
+A profile wall inspired by the 2008 Facebook Wall, built with **Next.js (React 19)**, **Tailwind CSS** and **Supabase**.
 Visitors type a message, press **Share**, and the post shows up at the top of the feed for everyone,
 live, without a page refresh.
 
@@ -11,7 +11,7 @@ live, without a page refresh.
 - **Newest first**: the feed loads the latest 50 posts on the server, so a refresh always shows the current wall; **Older posts** loads the next 50.
 - **Realtime**: new posts (and deleted ones) appear instantly in every open browser through Supabase Realtime. A small *Live* indicator shows the connection.
 - **Photo upload** (bonus): attach a JPG/PNG/GIF/WebP up to 5 MB; it is stored in the `post-images` Supabase Storage bucket.
-- 2008-era look: blue top bar, profile photo, *Information* box, Wall tab, yellow highlight on new posts. Works on mobile.
+- Clean, modern take on the 2008 wall mockup: blue top bar with a Live badge, profile photo, *Information* box, dashed composer, drag & drop photo area, soft highlight on new posts. Works on mobile.
 
 ## Tech
 
@@ -73,12 +73,13 @@ src/
   app/
     page.tsx          # profile layout; streams the latest posts from the server
     layout.tsx        # metadata
-    globals.css       # 2008 palette, buttons, inputs
+    globals.css       # Tailwind, Inter font, new-post highlight
   components/
     Wall.tsx          # feed state, realtime subscription, "Older posts"
-    Composer.tsx      # name, message, 280 counter, photo upload, Share
-    PostItem.tsx      # one wall post with relative time
-    Avatar.tsx, WallTabs.tsx, WallSkeleton.tsx
+    Composer.tsx      # name, message, 280 counter, drag & drop photo, Share
+    PostItem.tsx      # one wall post with compact relative time
+    LiveBadge.tsx     # realtime status in the header
+    WallSkeleton.tsx  # loading state
   lib/
     supabase.ts       # Supabase client (browser singleton / server per request)
     posts.ts          # fetch + merge helpers

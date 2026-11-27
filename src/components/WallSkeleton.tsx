@@ -1,21 +1,23 @@
-import { WallTabs } from "./WallTabs";
-
 /** Shown in the static shell while the latest posts load. */
 export default function WallSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading wall">
-      <WallTabs />
-      <div className="h-[132px] border border-fb-border bg-fb-blue-pale" />
-      <div className="mt-4 border-b border-fb-blue-light pb-1 text-[11px] font-bold text-fb-gray">Loading wall posts...</div>
-      <ul>
+    <div aria-busy="true" aria-label="Loading wall" className="animate-pulse">
+      <div className="mb-3 h-9 w-full rounded-md bg-gray-100 sm:max-w-xs" />
+      <div className="h-[112px] rounded border-2 border-dashed border-gray-200 bg-linear-to-r from-blue-50 to-transparent" />
+      <div className="mt-2 mb-4 h-4 w-40 rounded bg-gray-100" />
+      <div className="mb-4 h-32 rounded-lg border-2 border-dashed border-gray-200" />
+      <div className="mb-6 flex justify-end">
+        <div className="h-10 w-24 rounded bg-gray-200" />
+      </div>
+      <ul className="space-y-4">
         {[0, 1, 2].map((i) => (
-          <li key={i} className="flex animate-pulse gap-2.5 border-t border-fb-line py-3 first:border-t-0">
-            <span className="size-10 bg-fb-blue-light" />
-            <span className="flex-1 space-y-2 pt-1">
-              <span className="block h-2.5 w-24 bg-fb-blue-light" />
-              <span className="block h-2.5 w-4/5 bg-fb-blue-pale" />
-              <span className="block h-2.5 w-3/5 bg-fb-blue-pale" />
-            </span>
+          <li key={i} className="space-y-2 border-b border-gray-200 pb-4 last:border-b-0">
+            <div className="flex justify-between">
+              <div className="h-5 w-28 rounded bg-gray-200" />
+              <div className="h-4 w-8 rounded bg-gray-100" />
+            </div>
+            <div className="h-4 w-11/12 rounded bg-gray-100" />
+            <div className="h-4 w-2/3 rounded bg-gray-100" />
           </li>
         ))}
       </ul>

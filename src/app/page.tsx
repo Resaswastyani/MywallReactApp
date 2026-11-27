@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import { connection } from "next/server";
+import LiveBadge from "@/components/LiveBadge";
 import Wall from "@/components/Wall";
 import WallSkeleton from "@/components/WallSkeleton";
 import { fetchPosts } from "@/lib/posts";
@@ -15,56 +16,56 @@ async function WallWithPosts() {
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="border-b border-fb-blue-dark bg-fb-blue">
-        <div className="mx-auto flex h-[42px] max-w-[860px] items-center justify-between px-3">
-          <span className="wall-logo text-[26px] leading-none text-white">wall</span>
-          <span className="hidden text-[11px] text-fb-blue-light sm:inline">{profile.name}</span>
+    <div className="min-h-screen pb-10">
+      <div className="mx-auto max-w-5xl sm:px-4 sm:pt-4">
+        <header className="flex items-center justify-between bg-blue-500 px-6 py-3 sm:rounded-t-lg">
+          <span className="text-xl font-semibold text-white">wall</span>
+          <LiveBadge />
+        </header>
+
+        <div className="flex flex-col border-gray-200 bg-white shadow-sm sm:rounded-b-lg sm:border sm:border-t-0 md:flex-row">
+          <aside className="flex gap-5 border-b border-gray-200 p-6 md:block md:w-80 md:shrink-0 md:border-b-0 md:border-r">
+            <div className="relative h-36 w-28 shrink-0 overflow-hidden rounded-lg bg-gray-100 md:h-80 md:w-64">
+              <Image
+                src={profile.photo}
+                alt={`Profile photo of ${profile.name}`}
+                fill
+                priority
+                sizes="(min-width: 768px) 256px, 112px"
+                unoptimized={profile.photo.endsWith(".svg")}
+                className="object-cover"
+              />
+            </div>
+
+            <div className="min-w-0 md:mt-5">
+              <h1 className="mb-1 text-2xl font-bold text-gray-900 md:mb-2">{profile.name}</h1>
+              <p className="mb-4 text-lg text-gray-600 md:mb-6">wall</p>
+
+              <div className="mb-4 inline-block rounded border-2 border-gray-200 bg-gray-100 px-3 py-2 md:p-3">
+                <h2 className="text-sm font-medium text-gray-700">Information</h2>
+              </div>
+              <dl className="space-y-3 md:space-y-4">
+                {profile.info.map((item) => (
+                  <div key={item.label}>
+                    <dt className="mb-0.5 text-sm font-medium text-gray-900">{item.label}</dt>
+                    <dd className="text-sm text-gray-700">{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </aside>
+
+          <main className="min-w-0 flex-1 p-6">
+            <Suspense fallback={<WallSkeleton />}>
+              <WallWithPosts />
+            </Suspense>
+          </main>
         </div>
-      </header>
 
-      <main className="mx-auto flex w-full max-w-[860px] flex-1 flex-col gap-5 px-3 py-4 sm:flex-row">
-        <aside className="flex shrink-0 gap-3 sm:w-[200px] sm:flex-col sm:gap-0">
-          <Image
-            src={profile.photo}
-            alt={`Profile photo of ${profile.name}`}
-            width={200}
-            height={240}
-            priority
-            unoptimized={profile.photo.endsWith(".svg")}
-            className="h-auto w-28 border border-fb-border object-cover p-0.5 sm:w-[200px]"
-          />
-
-          <section className="min-w-0 flex-1 sm:mt-3">
-            <h2 className="border-t border-fb-blue-mid bg-fb-blue-pale px-2 py-1 text-[11px] font-bold text-fb-text">
-              Information
-            </h2>
-            <dl className="border-x border-b border-fb-blue-light px-2 py-1 text-[11px]">
-              {profile.info.map((item) => (
-                <div key={item.label} className="py-1.5">
-                  <dt className="font-bold text-fb-gray">{item.label}</dt>
-                  <dd className="text-fb-blue">{item.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        </aside>
-
-        <section className="min-w-0 flex-1" aria-labelledby="owner-name">
-          <h1 id="owner-name" className="mb-3 text-[20px] font-bold text-fb-text">
-            {profile.name}
-          </h1>
-          <Suspense fallback={<WallSkeleton />}>
-            <WallWithPosts />
-          </Suspense>
-        </section>
-      </main>
-
-      <footer className="mx-auto w-full max-w-[860px] px-3 pb-6">
-        <div className="border-t border-fb-line pt-2 text-[11px] text-fb-gray">
-          wall &copy; 2008-style &middot; built with Next.js and Supabase
-        </div>
-      </footer>
+        <footer className="px-6 pt-4 text-center text-xs text-gray-400">
+          Built with Next.js and Supabase
+        </footer>
+      </div>
     </div>
   );
 }
