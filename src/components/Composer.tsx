@@ -153,11 +153,15 @@ export default function Composer({ onPosted }: { onPosted: (post: Post) => void 
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
             disabled={!isSupabaseConfigured || sharing}
-            className={`flex h-32 w-full flex-col items-center justify-center rounded-lg border-2 border-dashed transition-colors disabled:cursor-not-allowed disabled:opacity-60 [&>*]:pointer-events-none ${
-              dragging ? "border-blue-400 bg-blue-50" : "border-gray-300 hover:bg-gray-50"
+            className={`group flex h-32 w-full flex-col items-center justify-center rounded-lg border-2 border-dashed transition-colors disabled:cursor-not-allowed disabled:opacity-60 [&>*]:pointer-events-none ${
+              dragging
+                ? "border-blue-400 bg-blue-50"
+                : "border-gray-300 hover:border-blue-400 hover:bg-blue-50/50 focus-visible:border-blue-400 focus-visible:outline-none"
             }`}
           >
-            <PhotoIcon className="size-8 text-gray-400" />
+            <PhotoIcon
+              className={`size-8 transition-colors ${dragging ? "text-blue-500" : "text-gray-400 group-hover:text-blue-500"}`}
+            />
             <span className="mt-2 text-sm text-gray-600">
               <span className="font-semibold">Click to add photo</span> (optional)
             </span>

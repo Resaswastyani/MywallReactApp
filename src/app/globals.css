@@ -16,6 +16,15 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Tailwind v4 no longer gives buttons a pointer cursor; bring the hand back
+   for everything clickable so it is obvious what can be pressed. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
 /* New posts get a soft blue highlight that fades out. */
 @keyframes post-in {
   from {
