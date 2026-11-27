@@ -1,5 +1,3 @@
-"use client";
-
 import { useSyncExternalStore } from "react";
 
 /** Realtime connection state, shared between the feed and the header badge. */

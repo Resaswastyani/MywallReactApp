@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Composer from "./Composer";
+import ErrorAlert from "./ErrorAlert";
 import PostItem from "./PostItem";
 import { PAGE_SIZE } from "@/lib/constants";
 import { setLiveStatus } from "@/lib/liveStatus";
@@ -43,11 +44,11 @@ export default function Wall({
 
     const channel = supabase
       .channel(`wall-posts-${crypto.randomUUID()}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "posts" }, (payload) => {
-        receive([payload.new as Post], true);
+      .on<Post>("postgres_changes", { event: "INSERT", schema: "public", table: "posts" }, (payload) => {
+        receive([payload.new], true);
       })
-      .on("postgres_changes", { event: "DELETE", schema: "public", table: "posts" }, (payload) => {
-        const id = (payload.old as Partial<Post>).id;
+      .on<Post>("postgres_changes", { event: "DELETE", schema: "public", table: "posts" }, (payload) => {
+        const id = payload.old.id;
         if (id) setPosts((current) => current.filter((p) => p.id !== id));
       })
       .subscribe((state) => {
@@ -99,11 +100,7 @@ export default function Wall({
 
       <Composer onPosted={(post) => receive([post], true)} />
 
-      {error && (
-        <p role="alert" className="mb-6 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-          Could not load the wall: {error}
-        </p>
-      )}
+      {error && <ErrorAlert className="mb-6">Could not load the wall: {error}</ErrorAlert>}
 
       {posts.length === 0 && !error ? (
         <div className="rounded-lg border border-dashed border-gray-200 py-12 text-center">

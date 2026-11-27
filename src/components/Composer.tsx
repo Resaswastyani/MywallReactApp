@@ -1,35 +1,13 @@
 "use client";
 
 import { useRef, useState, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
-import {
-  ALLOWED_PHOTO_TYPES,
-  DEFAULT_AUTHOR,
-  MAX_MESSAGE_LENGTH,
-  MAX_NAME_LENGTH,
-  MAX_PHOTO_BYTES,
-  PHOTO_BUCKET,
-  POST_COLUMNS,
-} from "@/lib/constants";
+import ErrorAlert from "./ErrorAlert";
+import { ALLOWED_PHOTO_TYPES, MAX_MESSAGE_LENGTH, MAX_NAME_LENGTH, MAX_PHOTO_BYTES } from "@/lib/constants";
 import { errorMessage } from "@/lib/format";
 import { useObjectUrl, useStoredName } from "@/lib/hooks";
-import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
+import { createPost } from "@/lib/posts";
+import { isSupabaseConfigured } from "@/lib/supabase";
 import type { Post } from "@/lib/types";
-
-async function uploadPhoto(file: File) {
-  const supabase = getSupabase();
-  const fromName = file.name.split(".").pop() ?? "";
-  const ext = (fromName || file.type.split("/")[1] || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-  const path = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${ext}`;
-
-  const { error } = await supabase.storage.from(PHOTO_BUCKET).upload(path, file, {
-    contentType: file.type,
-    cacheControl: "31536000",
-    upsert: false,
-  });
-  if (error) throw new Error(`Photo upload failed: ${error.message}`);
-
-  return supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
-}
 
 function PhotoIcon({ className }: { className?: string }) {
   return (
@@ -41,6 +19,12 @@ function PhotoIcon({ className }: { className?: string }) {
   );
 }
 
+function counterText(remaining: number) {
+  if (remaining < 0) return `${-remaining} character${remaining === -1 ? "" : "s"} over the limit`;
+  return `${remaining} character${remaining === 1 ? "" : "s"} remaining`;
+}
+
+/** Name, message (max 280), optional photo and the Share button. */
 export default function Composer({ onPosted }: { onPosted: (post: Post) => void }) {
   const [name, setName] = useStoredName();
   const [message, setMessage] = useState("");
@@ -83,19 +67,7 @@ export default function Composer({ onPosted }: { onPosted: (post: Post) => void 
     setSharing(true);
     setError(null);
     try {
-      const image_url = photo ? await uploadPhoto(photo) : null;
-      const { data, error: insertError } = await getSupabase()
-        .from("posts")
-        .insert({
-          author_name: name.trim().slice(0, MAX_NAME_LENGTH) || DEFAULT_AUTHOR,
-          message: message.trim(),
-          image_url,
-        })
-        .select(POST_COLUMNS)
-        .single();
-      if (insertError) throw insertError;
-
-      onPosted(data as Post);
+      onPosted(await createPost({ authorName: name, message, photo }));
       setMessage("");
       setPhoto(null);
     } catch (err) {
@@ -149,16 +121,14 @@ export default function Composer({ onPosted }: { onPosted: (post: Post) => void 
           aria-live="polite"
           className={`mt-2 text-sm ${tooLong ? "font-medium text-red-600" : remaining <= 20 ? "text-amber-600" : "text-gray-500"}`}
         >
-          {tooLong
-            ? `${-remaining} character${remaining === -1 ? "" : "s"} over the limit`
-            : `${remaining} character${remaining === 1 ? "" : "s"} remaining`}
+          {counterText(remaining)}
         </p>
       </div>
 
       <div className="mb-4">
         {previewUrl ? (
           <div className="relative overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
             <img src={previewUrl} alt="Selected photo preview" className="mx-auto max-h-64 object-contain" />
             <button
               type="button"
@@ -183,7 +153,7 @@ export default function Composer({ onPosted }: { onPosted: (post: Post) => void 
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
             disabled={!isSupabaseConfigured || sharing}
-            className={`flex h-32 w-full flex-col items-center justify-center rounded-lg border-2 border-dashed transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+            className={`flex h-32 w-full flex-col items-center justify-center rounded-lg border-2 border-dashed transition-colors disabled:cursor-not-allowed disabled:opacity-60 [&>*]:pointer-events-none ${
               dragging ? "border-blue-400 bg-blue-50" : "border-gray-300 hover:bg-gray-50"
             }`}
           >
@@ -206,11 +176,7 @@ export default function Composer({ onPosted }: { onPosted: (post: Post) => void 
         />
       </div>
 
-      {error && (
-        <p role="alert" className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-          {error}
-        </p>
-      )}
+      {error && <ErrorAlert className="mb-4">{error}</ErrorAlert>}
 
       <div className="flex justify-end">
         <button

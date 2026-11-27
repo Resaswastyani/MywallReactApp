@@ -64,25 +64,30 @@ The full setup (table, RLS policies, realtime publication, storage bucket and po
 ## Make it yours
 
 Edit [`src/lib/profile.ts`](src/lib/profile.ts) to change the wall owner's name, *Information* fields and photo.
-To use your own photo, put it in `public/` (for example `public/profile.jpg`) and set `photo: "/profile.jpg"`.
+The photo is `public/profile.jpg`: replace that file (a portrait, 4:5 image fits best) or point `photo` at another file in `public/`.
 
 ## Project structure
 
 ```
 src/
   app/
-    page.tsx          # profile layout; streams the latest posts from the server
-    layout.tsx        # metadata
-    globals.css       # Tailwind, Inter font, new-post highlight
+    page.tsx            # page layout; streams the latest posts from the server
+    layout.tsx          # metadata, Inter font
+    globals.css         # Tailwind, new-post highlight
   components/
-    Wall.tsx          # feed state, realtime subscription, "Older posts"
-    Composer.tsx      # name, message, 280 counter, drag & drop photo, Share
-    PostItem.tsx      # one wall post with compact relative time
-    LiveBadge.tsx     # realtime status in the header
-    WallSkeleton.tsx  # loading state
+    ProfileSidebar.tsx  # owner photo, name and Information
+    Wall.tsx            # feed state, realtime subscription, "Load older posts"
+    Composer.tsx        # name, message, 280 counter, drag & drop photo, Share
+    PostItem.tsx        # one wall post with compact relative time
+    LiveBadge.tsx       # realtime status in the header
+    ErrorAlert.tsx, WallSkeleton.tsx
   lib/
-    supabase.ts       # Supabase client (browser singleton / server per request)
-    posts.ts          # fetch + merge helpers
-    profile.ts        # wall owner's info
-supabase/migrations/  # SQL for table, RLS, realtime and storage
+    supabase.ts         # typed Supabase client (browser singleton / server per request)
+    posts.ts            # fetch, create (with photo upload), merge and sort posts
+    database.types.ts   # types generated from the Supabase schema
+    constants.ts        # limits, bucket name, page size
+    hooks.ts            # useNow, useStoredName, useObjectUrl
+    liveStatus.ts       # shared realtime status store
+    profile.ts          # wall owner's info
+supabase/migrations/    # SQL for table, RLS, realtime and storage
 ```

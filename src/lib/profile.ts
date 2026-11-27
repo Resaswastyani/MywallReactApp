@@ -1,11 +1,10 @@
 /**
  * The wall owner's profile. Edit these values to make the wall yours.
- * To use your own photo, drop it in /public (e.g. /public/profile.jpg)
- * and point `photo` at it.
+ * The photo lives in /public; a portrait (4:5) image fits best.
  */
 export const profile = {
   name: "Resa Swastyani",
-  photo: "/profile-placeholder.svg",
+  photo: "/profile.jpg",
   info: [
     { label: "Networks", value: "Software Developer" },
     { label: "Current City", value: "Indonesia" },
